@@ -1,0 +1,5 @@
+
+## 2025-02-17 - Authentication Bypass Risk in constantTimeVerify
+**Vulnerability:** The `constantTimeVerify` function in `src/webserver/auth/service/AuthService.ts` used `padEnd` to equalize string lengths before doing a `timingSafeEqual`. This padding caused incorrect strings (like `"abc"`) to successfully match strings that end in the pad character (like `"abc0"`) since they were padded to be the same string.
+**Learning:** `crypto.timingSafeEqual` should only be used on buffers of the exact same length. Trying to artificially pad strings to equal lengths can inadvertently create equivalent forms of strings if the padding character might appear in the real expected string.
+**Prevention:** Rather than modifying the strings via padding, first check if their lengths match. If they don't, run a dummy `crypto.timingSafeEqual` comparison on two strings of the same length (e.g. comparing the expected string to itself) to ensure the timing of the check remains constant regardless of whether the lengths matched, and return `false`. If the lengths match, perform the real `crypto.timingSafeEqual` comparison.

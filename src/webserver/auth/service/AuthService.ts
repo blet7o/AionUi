@@ -474,7 +474,15 @@ export class AuthService {
     if (hashProvided) {
       result = await comparePasswordAsync(provided, expected);
     } else {
-      result = crypto.timingSafeEqual(Buffer.from(provided.padEnd(expected.length, '0')), Buffer.from(expected.padEnd(provided.length, '0')));
+      const providedBuf = Buffer.from(provided);
+      const expectedBuf = Buffer.from(expected);
+      if (providedBuf.length !== expectedBuf.length) {
+        // Dummy comparison to prevent timing attacks based on length
+        crypto.timingSafeEqual(expectedBuf, expectedBuf);
+        result = false;
+      } else {
+        result = crypto.timingSafeEqual(providedBuf, expectedBuf);
+      }
     }
 
     // Add minimum delay to prevent timing attacks
