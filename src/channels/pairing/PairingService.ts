@@ -275,7 +275,7 @@ export class PairingService {
     const chars = '0123456789';
     let code = '';
     for (let i = 0; i < PAIRING_CONFIG.CODE_LENGTH; i++) {
-      code += chars[Math.floor(Math.random() * chars.length)];
+      code += chars[crypto.randomInt(0, chars.length)];
     }
     return code;
   }
