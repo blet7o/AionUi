@@ -1,0 +1,4 @@
+## 2025-03-09 - Hardcoded Cookie Secret
+**Vulnerability:** The `cookie-parser` middleware was initialized with a hardcoded secret (`'cookie-parser-secret'`) in `src/webserver/setup.ts`, exposing the application to potential cryptographic vulnerabilities related to cookie signing and validation.
+**Learning:** Security-sensitive initializations were hardcoded for convenience instead of securely provisioning secrets. This compromises any integrity guarantees for signed cookies and could potentially be chained for exploits if other flaws exist.
+**Prevention:** Use an environment variable (e.g., `COOKIE_SECRET`) as the primary source for cryptographic keys with a fallback to dynamically generated, cryptographically secure random bytes (e.g., `crypto.randomBytes`) for local or unconfigured environments. Never commit hardcoded secrets or deterministic fallbacks in the codebase.
