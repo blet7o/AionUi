@@ -1,0 +1,4 @@
+## 2025-04-10 - Hardcoded cookie-parser secret
+**Vulnerability:** A hardcoded secret (`cookie-parser-secret`) was being used for `cookie-parser` configuration in `src/webserver/setup.ts`.
+**Learning:** Hardcoding secrets exposes the application to security risks. If the secret is known, malicious actors could forge signed cookies and potentially bypass authentication or tamper with application state. This existed likely due to a quick setup during development or overlooking the need for proper configuration management.
+**Prevention:** Always use environment variables for sensitive configuration like secrets. Provide a secure, randomly generated fallback (e.g., using `crypto.randomBytes`) for local development or scenarios where the environment variable is not explicitly set, ensuring that even default configurations are secure per session.
