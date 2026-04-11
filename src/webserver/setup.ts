@@ -38,6 +38,29 @@ function getLanIP(): string | null {
 }
 
 /**
+ * 获取或生成 Cookie Secret
+ * Get or generate Cookie secret
+ *
+ * 优先级：环境变量 > 随机生成（每次启动不同）
+ * Priority: Environment variable > Random generation (different on each startup)
+ */
+function getCookieSecret(): string {
+  if (process.env.COOKIE_SECRET) {
+    return process.env.COOKIE_SECRET;
+  }
+
+  // 生成随机密钥
+  // Generate random secret
+  const randomSecret = crypto.randomBytes(32).toString('hex');
+  console.log('[security] Generated random Cookie secret for this session');
+  return randomSecret;
+}
+
+// 在模块加载时生成一次，整个进程生命周期内保持不变
+// Generate once at module load, remains constant for process lifetime
+const COOKIE_SECRET = getCookieSecret();
+
+/**
  * 获取或生成 CSRF Secret
  * Get or generate CSRF secret
  *
@@ -78,7 +101,9 @@ export function setupBasicMiddleware(app: Express): void {
   // Must be applied after cookieParser and before routes
   // CSRF 保护使用 tiny-csrf（符合 CodeQL 要求）
   // 必须在 cookieParser 之后、路由之前应用
-  app.use(cookieParser('cookie-parser-secret'));
+  // P1 安全修复：移除硬编码的 cookie-parser-secret
+  // P1 Security fix: Remove hardcoded cookie-parser-secret
+  app.use(cookieParser(COOKIE_SECRET));
   // P1 安全修复：登录接口启用 CSRF 保护（前端已添加 withCsrfToken）
   // P1 Security fix: Enable CSRF for login (frontend already uses withCsrfToken)
   // 仅排除 QR 登录（有独立的一次性 token 保护机制）
