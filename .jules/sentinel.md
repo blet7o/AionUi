@@ -1,0 +1,4 @@
+## 2025-04-18 - [CRITICAL] Fix hardcoded cookie parser secret
+**Vulnerability:** A hardcoded secret (`'cookie-parser-secret'`) was used for initializing `cookie-parser` in `src/webserver/setup.ts`.
+**Learning:** The file correctly applied a safe fallback mechanism using `crypto.randomBytes` for the CSRF secret but neglected to implement a similar secure pattern for `cookie-parser`. This inconsistency in the handling of related secrets in the same module reveals that developers might miss secondary secrets when focusing on a primary security goal like CSRF protection.
+**Prevention:** Always audit a module entirely when making security enhancements related to secret generation to ensure that other components (like cookie parsers) that also require secrets benefit from the same secure patterns.
