@@ -65,6 +65,28 @@ function getCsrfSecret(): string {
 const CSRF_SECRET = getCsrfSecret();
 
 /**
+ * 获取或生成 Cookie Secret
+ * Get or generate Cookie secret
+ *
+ * 优先级：环境变量 > 随机生成（每次启动不同）
+ * Priority: Environment variable > Random generation (different on each startup)
+ */
+function getCookieSecret(): string {
+  // 优先使用环境变量 / Prefer environment variable
+  if (process.env.COOKIE_SECRET) {
+    return process.env.COOKIE_SECRET;
+  }
+
+  // 生成随机 32 字节密钥的 hex 编码
+  // Generate random 32 bytes secret hex encoded
+  const randomSecret = crypto.randomBytes(32).toString('hex');
+  console.log('[security] Generated random cookie secret for this session');
+  return randomSecret;
+}
+
+const COOKIE_SECRET = getCookieSecret();
+
+/**
  * 配置基础中间件
  * Configure basic middleware for Express app
  */
@@ -78,7 +100,7 @@ export function setupBasicMiddleware(app: Express): void {
   // Must be applied after cookieParser and before routes
   // CSRF 保护使用 tiny-csrf（符合 CodeQL 要求）
   // 必须在 cookieParser 之后、路由之前应用
-  app.use(cookieParser('cookie-parser-secret'));
+  app.use(cookieParser(COOKIE_SECRET));
   // P1 安全修复：登录接口启用 CSRF 保护（前端已添加 withCsrfToken）
   // P1 Security fix: Enable CSRF for login (frontend already uses withCsrfToken)
   // 仅排除 QR 登录（有独立的一次性 token 保护机制）
