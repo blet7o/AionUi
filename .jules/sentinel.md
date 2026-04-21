@@ -1,0 +1,4 @@
+## 2025-03-05 - Fix hardcoded cookie-parser secret
+**Vulnerability:** A hardcoded secret (`'cookie-parser-secret'`) was used to initialize `cookie-parser`.
+**Learning:** Hardcoding secrets meant that all instances and sessions could be subjected to identical cookie signing keys, leading to potential cookie forgery or manipulation across instances.
+**Prevention:** Avoid hardcoding secrets. Always source application-level secrets from environment variables (e.g. `process.env.COOKIE_SECRET`) and provide a secure, unique fallback per session/startup using a cryptographically secure pseudo-random number generator (CSPRNG) like `crypto.randomBytes(32).toString('hex')`.
