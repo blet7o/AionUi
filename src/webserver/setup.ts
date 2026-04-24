@@ -65,6 +65,21 @@ function getCsrfSecret(): string {
 const CSRF_SECRET = getCsrfSecret();
 
 /**
+ * 获取或生成 Cookie Secret
+ * Get or generate Cookie secret
+ */
+function getCookieSecret(): string {
+  if (process.env.COOKIE_SECRET) {
+    return process.env.COOKIE_SECRET;
+  }
+  const randomSecret = crypto.randomBytes(32).toString('hex');
+  console.log('[security] Generated random cookie secret for this session');
+  return randomSecret;
+}
+
+const COOKIE_SECRET = getCookieSecret();
+
+/**
  * 配置基础中间件
  * Configure basic middleware for Express app
  */
@@ -78,7 +93,7 @@ export function setupBasicMiddleware(app: Express): void {
   // Must be applied after cookieParser and before routes
   // CSRF 保护使用 tiny-csrf（符合 CodeQL 要求）
   // 必须在 cookieParser 之后、路由之前应用
-  app.use(cookieParser('cookie-parser-secret'));
+  app.use(cookieParser(COOKIE_SECRET));
   // P1 安全修复：登录接口启用 CSRF 保护（前端已添加 withCsrfToken）
   // P1 Security fix: Enable CSRF for login (frontend already uses withCsrfToken)
   // 仅排除 QR 登录（有独立的一次性 token 保护机制）
