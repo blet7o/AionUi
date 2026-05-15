@@ -1,0 +1,4 @@
+## 2025-02-14 - Replace Hardcoded Cryptographic Secrets with Dynamic Fallbacks
+**Vulnerability:** A hardcoded secret (`'cookie-parser-secret'`) was used for Express `cookie-parser` middleware, leading to compromised session security as all instances share the same weak key.
+**Learning:** This existed because it's a common placeholder during development that wasn't updated for production. The application requires cryptographic secrets (like CSRF and cookie parsing) to be unique per instance or explicitly configured.
+**Prevention:** Always use a dynamic secret pattern: try to load from an environment variable (e.g., `process.env.COOKIE_SECRET`), and if absent, generate a secure random fallback using `crypto.randomBytes()`. This ensures zero configuration provides a secure default for single instances while allowing multi-instance deployments to sync secrets via env vars.
