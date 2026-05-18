@@ -1,0 +1,4 @@
+## 2025-05-18 - Hardcoded cookie-parser Secret
+**Vulnerability:** Found a hardcoded string `'cookie-parser-secret'` passed into `cookieParser()` in `src/webserver/setup.ts`.
+**Learning:** Hardcoded cookie secrets compromise the integrity and confidentiality of signed cookies. Since the secret is identical across deployments, malicious users could forge or tamper with cookies in ANY deployment.
+**Prevention:** Never commit cryptographic secrets in code. Use environment variables (e.g., `COOKIE_SECRET`) as the primary source of truth, and if not present, use a secure cryptographic generator like `crypto.randomBytes(32).toString('hex')` to ensure a unique secret per runtime session.
