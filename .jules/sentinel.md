@@ -1,0 +1,4 @@
+## 2024-05-27 - Hardcoded Cryptographic Secret in setup.ts
+**Vulnerability:** A hardcoded string `'cookie-parser-secret'` was being used as the secret for the `cookie-parser` middleware. This makes session and cookie signing predictable and completely defeats the purpose of signing them, allowing attackers to potentially forge cookies if they know the hardcoded secret.
+**Learning:** This likely existed because the secret was added quickly during development or copy-pasted from an example/tutorial and wasn't updated for production readiness. Cryptographic secrets must never be hardcoded into the source code repository.
+**Prevention:** Always use environment variables for secrets, with a randomly generated fallback (e.g., using `crypto.randomBytes`) for local development or when the environment variable is not provided. Add linters or static analysis tools to catch hardcoded secrets.
