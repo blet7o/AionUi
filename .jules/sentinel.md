@@ -1,0 +1,4 @@
+## 2025-03-01 - Fix Hardcoded cookie-parser Secret
+**Vulnerability:** The cookie-parser middleware was using a hardcoded string ('cookie-parser-secret') as its secret, which makes it easy for attackers to sign or forge cookies if they know the source code.
+**Learning:** Security secrets like this might be added for convenience during development, but they represent a CRITICAL security vulnerability when left in production. This repo has a good pattern for fixing this with a fallback generator, as seen in `getCsrfSecret()`.
+**Prevention:** Always use environment variables for sensitive secrets, with a fallback to random bytes via `crypto.randomBytes(32).toString('hex')` to ensure uniqueness per session when not configured. Use automated tools or CodeQL scanners to catch hardcoded secrets.
