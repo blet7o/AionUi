@@ -1,0 +1,4 @@
+## 2026-06-02 - [CRITICAL] Fix hardcoded cookie-parser secret
+**Vulnerability:** The `cookie-parser` middleware was using a hardcoded secret (`'cookie-parser-secret'`) in `src/webserver/setup.ts`.
+**Learning:** Hardcoded cryptographic secrets allow attackers who obtain the source code or who interact with the application instance to potentially forge or manipulate signed cookies, which can lead to session hijacking or other authentication bypasses. The application was already correctly handling CSRF secrets using a fallback to random generation but missed the cookie-parser.
+**Prevention:** Always use environment variables for cryptographic secrets with secure fallback mechanisms (like `crypto.randomBytes`) to ensure each instance or session is uniquely protected if the environment variable is not explicitly set.
