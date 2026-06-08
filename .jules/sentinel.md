@@ -1,0 +1,4 @@
+## 2025-02-26 - Hardcoded Cookie Secret Security Fix
+**Vulnerability:** A hardcoded secret (`cookie-parser-secret`) was used for initializing `cookie-parser` in `src/webserver/setup.ts`, which could compromise session/cookie security.
+**Learning:** Hardcoded strings in initialization functions were used out of convenience or oversight rather than utilizing environment variables or dynamically generated secure secrets, which is a common security pitfall.
+**Prevention:** Always pull sensitive initialization secrets from environment variables (e.g., `process.env.COOKIE_SECRET`), falling back to strong, dynamically generated random hex strings (e.g., `crypto.randomBytes(32).toString('hex')`) if a persistent key isn't strictly required. Code reviews should explicitly look for hardcoded strings in security-sensitive configurations.
