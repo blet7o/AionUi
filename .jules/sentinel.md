@@ -1,0 +1,4 @@
+## 2025-06-20 - Fix Hardcoded cookie-parser Secret
+**Vulnerability:** The Express `cookie-parser` middleware was initialized with a hardcoded secret ('cookie-parser-secret'), which can lead to predictable cookie signing and potential session tampering or forgery if it were used for signing cookies containing sensitive state.
+**Learning:** Even well-known middleware configurations can accidentally use hardcoded fallback values during setup, particularly when quickly scaffolding an application. This bypassing of secure configuration practices leaves the application exposed to cryptographic weaknesses.
+**Prevention:** Always source cryptographic secrets (like those for session cookies, CSRF tokens, or encryption keys) from environment variables. Provide a dynamically generated, cryptographically secure fallback (e.g., `crypto.randomBytes`) for local testing or situations where an explicit configuration isn't provided. Never hardcode fallback secrets.
