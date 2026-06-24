@@ -1,0 +1,4 @@
+## 2025-03-03 - [CRITICAL] Fix hardcoded cookie parser secret
+**Vulnerability:** Found a hardcoded string ('cookie-parser-secret') being passed directly to `cookieParser()` in `src/webserver/setup.ts`. This means that if an attacker knows this fixed secret, they can successfully forge signed cookies to bypass authentication or gain elevated privileges.
+**Learning:** Development teams often place placeholder strings for convenience during initial development and forget to replace them before pushing to production. The same file successfully implemented dynamic secret generation for `CSRF_SECRET` but completely neglected `cookieParser()`.
+**Prevention:** Never hardcode cryptographic secrets in source code. Always use a dynamic generator (e.g. `crypto.randomBytes()`) alongside a fallback to an environment variable for configuration. Regularly audit security-critical middleware setups.
