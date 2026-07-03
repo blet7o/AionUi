@@ -1,0 +1,4 @@
+## 2025-03-05 - Hardcoded Cookie Parser Secret
+**Vulnerability:** The Express webserver was using a hardcoded string ('cookie-parser-secret') for its `cookie-parser` middleware secret in `src/webserver/setup.ts`.
+**Learning:** Hardcoding cryptographic or session secrets allows attackers who have access to the source code to forge signed cookies or bypass signature verification. This could potentially lead to session hijacking or unauthorized access if signed cookies are used for authentication or authorization logic.
+**Prevention:** Always use environment variables (e.g., `process.env.COOKIE_SECRET`) for secrets, and provide a secure, dynamically generated fallback (e.g., `crypto.randomBytes(32).toString('hex')`) initialized at module load time to ensure session persistence while maintaining security when explicit variables are not provided.
