@@ -1,0 +1,4 @@
+## 2025-02-28 - [CRITICAL] Fix hardcoded cookie-parser secret
+**Vulnerability:** The cookie-parser middleware was configured with a hardcoded string `cookie-parser-secret`.
+**Learning:** Hardcoded cryptographic secrets allow an attacker to forge or tamper with cookies and signed session tokens if they know or can guess the secret. It existed because a placeholder value was probably used during initial setup and never replaced with an environment variable or generated key.
+**Prevention:** Never hardcode secrets in source code. Use environment variables as the primary source for secrets and fallback to strongly generated random byte arrays if necessary for session specific tasks where secrets can live only in memory. Ensure generation logic happens at the module level to maintain process-lifetime persistence.
