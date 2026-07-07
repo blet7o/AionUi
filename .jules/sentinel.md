@@ -1,0 +1,4 @@
+## 2025-02-27 - [CRITICAL] Fix hardcoded cookie parser secret
+**Vulnerability:** A hardcoded secret (`cookie-parser-secret`) was being used for `cookie-parser`.
+**Learning:** The secret needs to be randomized on each application startup if an environment variable is not provided. Like `CSRF_SECRET`, the cryptographic fallback for `COOKIE_SECRET` using `crypto.randomBytes` must be generated once at module load (outside of route definitions or middleware setup) to persist identically across the entire Express lifecycle, rather than regenerating for every request or setup call.
+**Prevention:** Always verify that cryptographic configurations fall back securely (e.g. `crypto.randomBytes(32).toString('hex')`) and are assigned at the module-level scope so they are consistently applied to the process memory space.
